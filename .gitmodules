@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = git@github.com:kamalfarahani/machine_translation.git
+[submodule "frontend"]
+	path = frontend
+	url = git@github.com:kamalfarahani/machine_translation_frontend.git
