@@ -1,0 +1,94 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: machine_translation_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app_network
+    env_file:
+      - backend.env
+    command:
+      - server
+  
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: machine_translation_worker
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+    network_mode: "host"
+    env_file:
+      - backend.env
+    command:
+      - worker
+    extra_hosts:
+      - "postgres:127.0.0.1"
+      - "redis:127.0.0.1"
+    
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:8000
+        - VITE_WS_API=ws://localhost:8000/ws/translate/
+        - VITE_ENABLE_TYPING_EFFECT=true
+        - VITE_MOBILE_MENU_SIDE_LEFT=false
+        - VITE_FILE_FORMAT=md
+    container_name: machine_translation_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - app_network
+    env_file:
+      - frontend.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  postgres:
+    image: postgres:14
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: translation_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - machine_translation_postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - machine_translation_redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - app_network
+  
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  machine_translation_postgres_data:
+  machine_translation_redis_data:
