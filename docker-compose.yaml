@@ -39,16 +39,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        - VITE_API_URL=http://localhost:8000
-        - VITE_WS_API=ws://localhost:8000/ws/translate/
-        - VITE_ENABLE_TYPING_EFFECT=true
-        - VITE_MOBILE_MENU_SIDE_LEFT=false
-        - VITE_FILE_FORMAT=md
     container_name: machine_translation_frontend
     restart: always
     ports:
-      - "3000:80"
+      - "3000:3000"
     depends_on:
       - backend
     networks:
